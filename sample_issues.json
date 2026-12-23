@@ -1,0 +1,92 @@
+{
+  "source": "Revizto",
+  "project": "877950",
+  "license": "39285",
+  "exportedAt": "2026-12-23T10:17:22.515Z",
+  "issues": [
+    {
+      "id": "REV-908",
+      "rawId": "908",
+      "source": "Revizto",
+      "discipline": "Sprinkler",
+      "status": "REVIEW",
+      "priority": "Critical",
+      "title": "Sprinkler clash with main HVAC duct (JOM)",
+      "assignee": "stefanie fuchs",
+      "level": "JOM",
+      "createdAt": "2026-12-23",
+      "customFields": {
+        "Revizto Status": "Open",
+        "Team/Tag": "JOM",
+        "Assignee": "stefanie fuchs"
+      },
+      "comments": [
+        {
+          "author": "stefanie fuchs",
+          "date": "10m ago",
+          "text": "Clashing with main HVAC duct on L03."
+        }
+      ],
+      "photos": [
+        {
+          "url": "https://projects-eu-west-1-prod-revizto.s3.eu-west-1.amazonaws.com/877950/.static/issues/908/comments/49184272-793a-4222-804d-01bd53508c99/a3c9c4f8_231x174",
+          "caption": "Revizto #908"
+        }
+      ]
+    },
+    {
+      "id": "REV-907",
+      "rawId": "907",
+      "source": "Revizto",
+      "discipline": "Sprinkler",
+      "status": "REVIEW",
+      "priority": "Medium",
+      "title": "Sprinkler (JOM)",
+      "assignee": "stefanie fuchs",
+      "level": "JOM",
+      "createdAt": "2026-12-23",
+      "customFields": {
+        "Revizto Status": "Open",
+        "Team/Tag": "JOM",
+        "Assignee": "stefanie fuchs"
+      },
+      "comments": [],
+      "photos": [
+        {
+          "url": "https://projects-eu-west-1-prod-revizto.s3.eu-west-1.amazonaws.com/877950/.static/issues/907/comments/36434fa0-e159-465e-a395-1997bf0cc95a/5be54586_231x174",
+          "caption": "Revizto #907"
+        }
+      ]
+    },
+    {
+      "id": "REV-906",
+      "rawId": "906",
+      "source": "Revizto",
+      "discipline": "Sprinkler",
+      "status": "APPROVED",
+      "priority": "Medium",
+      "title": "Sprinkler clearance verified (JOM)",
+      "assignee": "stefanie fuchs",
+      "level": "JOM",
+      "createdAt": "2026-12-23",
+      "customFields": {
+        "Revizto Status": "Solved",
+        "Team/Tag": "JOM",
+        "Assignee": "stefanie fuchs"
+      },
+      "comments": [
+        {
+          "author": "Norbert Zsiros",
+          "date": "1h ago",
+          "text": "Verified. Ready for sign-off."
+        }
+      ],
+      "photos": [
+        {
+          "url": "https://projects-eu-west-1-prod-revizto.s3.eu-west-1.amazonaws.com/877950/.static/issues/906/comments/ce96fee0-ad07-4d41-ba6d-c5e5562aa55c/b2fad255_231x174",
+          "caption": "Revizto #906"
+        }
+      ]
+    }
+  ]
+}

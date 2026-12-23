@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "BIMPulse Grabber",
+  "version": "0.1.0",
+  "description": "Сбор issues и фото из Revizto / Autodesk Construction Cloud (ACC) для BIMPulse",
+  "permissions": [
+    "activeTab",
+    "clipboardWrite",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://ws.revizto.com/*",
+    "https://acc.autodesk.com/*"
+  ],
+  "action": {
+    "default_title": "Export to BIMPulse"
+  }
+}
