@@ -25,7 +25,7 @@ function asString(value: unknown, fallback = ""): string {
   return value == null ? fallback : String(value);
 }
 
-function dateValue(value: unknown, dateText?: unknown): string | null {
+function dateValue(value: unknown, dateText?: unknown, timeText?: unknown): string | null {
   if (value) {
     const d = new Date(value as string | number);
     if (!Number.isNaN(d.getTime())) return d.toISOString();
@@ -33,7 +33,11 @@ function dateValue(value: unknown, dateText?: unknown): string | null {
   const s = asString(dateText);
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (m) {
-    const d = new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])));
+    const tm = asString(timeText).match(/^(\d{1,2}):(\d{2})$/);
+    const d = new Date(Date.UTC(
+      Number(m[3]), Number(m[2]) - 1, Number(m[1]),
+      tm ? Number(tm[1]) : 0, tm ? Number(tm[2]) : 0
+    ));
     if (!Number.isNaN(d.getTime())) return d.toISOString();
   }
   return null;
@@ -97,7 +101,17 @@ Deno.serve(async (req: Request) => {
       }
 
       const externalId = "Revizto:" + issueId;
-      const comments = Array.isArray(issue.comments) ? issue.comments : Array.isArray(issue.rev_comments) ? issue.rev_comments : [];
+      const rawComments = Array.isArray(issue.comments) ? issue.comments : Array.isArray(issue.rev_comments) ? issue.rev_comments : [];
+      const comments = rawComments.map((comment: any, index: number) => {
+        const uuid = asString(comment?.uuid || comment?.id || `${issueId}-comment-${index + 1}`);
+        return {
+          ...comment,
+          id: comment?.id || uuid,
+          uuid,
+          external_id: `Revizto:${issueId}:${uuid}`,
+          external_created_at: dateValue(comment?.date, comment?.dateText, comment?.time),
+        };
+      });
       const photos = photosFor(issue);
       const creator = asString(issue.reporter || issue.creator);
       const sourcePayload = {
@@ -106,6 +120,7 @@ Deno.serve(async (req: Request) => {
         creator,
         external_updated_by: asString(issue.updatedBy || issue.updated_by),
         revizto_status: asString(issue.status, "unknown"),
+        comments,
         rev_comments: comments,
         customFields: {
           stamp: issue.stamp ?? null,
@@ -179,7 +194,39 @@ Deno.serve(async (req: Request) => {
         action = "created";
       }
 
-      results.push({ id: issueId, success: true, action, cloudId: saved.id, comments: comments.length, photos: photos.length });
+      let commentsSaved = 0;
+      let commentError: string | null = null;
+      for (const comment of comments) {
+        const bodyText = asString(comment.text || comment.eventDetails || comment.eventType || "Revizto event");
+        const externalAuthor = asString(comment.author);
+        const commentPayload = {
+          workspace_id: tokenRow.workspace_id,
+          issue_id: saved.id,
+          external_id: comment.external_id,
+          title: bodyText.slice(0, 250) || "Revizto event",
+          body: bodyText,
+          source: "revizto",
+          author_name: externalAuthor || "Revizto",
+          external_author: externalAuthor || null,
+          external_created_at: comment.external_created_at,
+          created_by: tokenRow.created_by,
+        };
+        const { error: commentUpsertError } = await supabase
+          .from("comments")
+          .upsert(commentPayload, { onConflict: "workspace_id,external_id" });
+        if (commentUpsertError) {
+          commentError = commentUpsertError.message;
+          break;
+        }
+        commentsSaved++;
+      }
+
+      if (commentError) {
+        results.push({ id: issueId, success: false, action, cloudId: saved.id, commentsSaved, photos: photos.length, error: "Issue saved but comment sync failed: " + commentError });
+        continue;
+      }
+
+      results.push({ id: issueId, success: true, action, cloudId: saved.id, comments: comments.length, commentsSaved, photos: photos.length });
     }
 
     await supabase.from("grabber_api_tokens").update({ last_used_at: new Date().toISOString() }).eq("token_hash", tokenHash);
