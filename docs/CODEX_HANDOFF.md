@@ -245,3 +245,26 @@ Start by reading this file and the current source. Report:
 - The smallest next step to validate the current pipeline.
 
 Do not modify production code until the user has agreed on the next change or has explicitly asked you to implement it. Preserve all working behaviour and explain the impact of every change.
+
+
+## 10. UI stability and theme work — 2026-12-26
+
+A user reported that the Issue Radar appeared to disappear after opening an issue or changing filters. Investigation confirmed:
+- The issue detail drawer is an overlay above the list; it intentionally covers the list while open. It now has a prominent close control in the header, supports Escape to close, and uses a more balanced desktop/mobile presentation.
+- Filtering can legitimately return zero matches. The empty state now offers a Clear filters action.
+- The shared render path had no error boundary. A rendering exception could leave the list looking blank. Rendering is now wrapped so an error is logged and a visible recovery message is shown rather than silently failing.
+- The app boot path previously removed the local issue cache once using the `bimpulse.cleanup.test-imports.20261226` marker. This one-time deletion was removed from the proposed patch so a new UI build cannot unexpectedly erase the browser's local issue cache. The existing storage keys remain unchanged.
+- Cached and cloud issue arrays are normalized defensively for photos, source comments, team comments and custom fields.
+- The table had eight headings but nine cells per row. The missing Team status heading was added.
+- The Account button now routes signed-in users to Workspace settings instead of reopening the sign-in dialog.
+- A persistent light/dark theme switch was added. Light theme is the default in this branch; the selected theme is stored separately as `bimpulse.theme`.
+
+Work is isolated on branch `fix/issue-radar-resilience-theme`. A Vercel preview deployment was created from the branch's current `index.html`:
+- Preview: `https://bimpulse-aqb4zg7kv-bimp-ulse.vercel.app`
+- Deployment: `dpl_ErTdTga8Hp1CUpcwCYHCgYGE5wv1`
+- State: READY
+- JavaScript syntax check: passed using Node 24 against the served preview HTML.
+- DOM smoke test using Happy DOM: passed for initial issue rendering, no-match filter state, Clear filters, issue drawer open/close, and both theme toggles.
+- Vercel runtime logs: no records in the preview deployment's queried window. This does not capture client-side browser errors.
+
+Not yet verified: authenticated live Supabase session in a real browser, real production user's browser cache, cross-device behaviour, and a full visual/accessibility pass. The preview has no production alias and has not been promoted. Do not deploy to Production until the preview has been reviewed and the user explicitly approves the release. Revizto Grabber 6.4 and Supabase ingest function were not changed.
