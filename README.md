@@ -15,3 +15,16 @@
 1. Распакуй архив и загрузи содержимое папки в корень нового репозитория на GitHub.
 2. В Vercel выбери этот репозиторий (`Framework Preset: Other`, build command не нужна) и нажми **Deploy**.
 3. Открой выданный URL в Safari на iPhone → **Поделиться → На экран «Домой»**.
+
+## Revizto iOS Grabber → Supabase
+
+The Supabase Edge Function source is maintained at `supabase/functions/revizto-grabber-ingest/index.ts`.
+
+- Endpoint: `https://lgygmgthomfrzvpieomy.supabase.co/functions/v1/revizto-grabber-ingest`
+- Method: `POST`
+- Headers: `apikey: <Supabase publishable key>`, `Content-Type: application/json`, `x-bimpulse-token: <device token>`
+- Body: the existing `BIMPulse-Revizto` JSON envelope with `projectId` and an `issues` array.
+- The device token is stored as a SHA-256 hash in `public.grabber_api_tokens`, is restricted to Revizto project `877950`, and is never committed to this repository.
+- The function upserts source issues into the token's workspace, preserving internal approval/status fields on updates. Source comments, event details, and attachment metadata remain in `source_payload.rev_comments`; photo URLs are indexed in `photo_urls`.
+
+The deployed function uses a custom token check, so its Supabase JWT verification setting is intentionally disabled. Never put a Supabase service-role/secret key in the iOS Shortcut or browser-side JavaScript.
