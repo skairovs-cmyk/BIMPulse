@@ -25,6 +25,6 @@ The Supabase Edge Function source is maintained at `supabase/functions/revizto-g
 - Headers: `apikey: <Supabase publishable key>`, `Content-Type: application/json`, `x-bimpulse-token: <device token>`
 - Body: the existing `BIMPulse-Revizto` JSON envelope with `projectId` and an `issues` array.
 - The device token is stored as a SHA-256 hash in `public.grabber_api_tokens`, is restricted to Revizto project `877950`, and is never committed to this repository.
-- The function upserts source issues into the token's workspace, preserving internal approval/status fields on updates. Source comments, event details, and attachment metadata remain in `source_payload.rev_comments`; photo URLs are indexed in `photo_urls`.
+- The function upserts source issues into the token's workspace, preserving internal approval/status fields on updates. Revizto comments are stored both in `source_payload.rev_comments` and in `public.comments` (with stable external IDs, original authors, and source timestamps) so the current web app can display the history without duplicates. Photo URLs are indexed in `photo_urls`.
 
 The deployed function uses a custom token check, so its Supabase JWT verification setting is intentionally disabled. Never put a Supabase service-role/secret key in the iOS Shortcut or browser-side JavaScript.
