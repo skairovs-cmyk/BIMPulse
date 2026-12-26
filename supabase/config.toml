@@ -1,0 +1,2 @@
+[functions.revizto-grabber-ingest]
+verify_jwt = false
